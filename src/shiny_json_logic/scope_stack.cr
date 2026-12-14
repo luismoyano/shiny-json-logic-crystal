@@ -38,8 +38,7 @@ module ShinyJsonLogic
         raw.has_key?(key) ? raw[key] : nil
       when Array(JSON::Any)
         idx = key.to_i?
-        return nil unless idx
-        return nil if idx < 0 || idx >= raw.size
+        return nil unless idx && idx >= 0 && idx < raw.size && idx.to_s == key
         raw[idx]
       else
         nil

@@ -54,6 +54,24 @@ describe ShinyJsonLogic do
       ShinyJsonLogic.apply(rule, data).should eq(JSON.parse("[\"b\"]"))
     end
 
+    it "missing resolves dotted paths through objects and arrays" do
+      rule = JSON.parse(%({"missing": ["user", "user.name", "user.nick", "tags", "tags.1", "e", "users.0.n", "tags.2", "tags.01", "tags.-1", "tags.+1", "tags. 1", "tags.x", "user.email", "", "user."]}))
+      data = JSON.parse(%({"user": {"name": "Ann", "nick": null}, "tags": ["a", "b"], "e": {}, "users": [{"n": 1}]}))
+      ShinyJsonLogic.apply(rule, data).should eq(JSON.parse(%(["tags.2", "tags.01", "tags.-1", "tags.+1", "tags. 1", "tags.x", "user.email", "", "user."])))
+    end
+
+    it "missing_some resolves dotted paths" do
+      data = JSON.parse(%({"user": {"name": "Ann"}}))
+      ShinyJsonLogic.apply(JSON.parse(%({"missing_some": [1, ["user.name", "q"]]})), data).should eq(JSON.parse("[]"))
+      ShinyJsonLogic.apply(JSON.parse(%({"missing_some": [2, ["user.name", "q"]]})), data).should eq(JSON.parse(%(["q"])))
+    end
+
+    it "var takes only canonical array indexes" do
+      data = JSON.parse(%({"tags": ["a", "b"]}))
+      ShinyJsonLogic.apply(JSON.parse(%({"var": "tags.1"})), data).should eq(JSON::Any.new("b"))
+      ShinyJsonLogic.apply(JSON.parse(%({"var": "tags.01"})), data).should eq(JSON::Any.new(nil))
+    end
+
     it "treats empty object as falsy" do
       rule = JSON.parse("{\"!!\": {}}")
       ShinyJsonLogic.apply(rule).should eq(JSON::Any.new(false))

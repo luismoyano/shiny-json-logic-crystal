@@ -19,8 +19,8 @@ module ShinyJsonLogic
         cur_raw = current.raw
         return JSON::Any.new(keys.map { |k| JSON::Any.new(k) }) unless cur_raw.is_a?(Hash(String, JSON::Any))
 
-        present = keys.select { |k| cur_raw.has_key?(k) }
-        result = present.size >= min_required ? [] of String : (keys - present)
+        missing = keys.select { |k| Var.fetch_value_or_missing(current, k).nil? }
+        result = keys.size - missing.size >= min_required ? [] of String : missing
         JSON::Any.new(result.map { |k| JSON::Any.new(k) })
       end
     end

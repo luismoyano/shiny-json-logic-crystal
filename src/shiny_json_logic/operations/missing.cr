@@ -19,25 +19,8 @@ module ShinyJsonLogic
         raw_current = current.raw
         return JSON::Any.new(keys.map { |k| JSON::Any.new(k) }) unless raw_current.is_a?(Hash(String, JSON::Any))
 
-        existing = {} of String => Bool
-        deep_keys(current, nil, existing)
-
-        missing = keys.reject { |k| existing.has_key?(k) }
+        missing = keys.select { |k| Var.fetch_value_or_missing(current, k).nil? }
         JSON::Any.new(missing.map { |k| JSON::Any.new(k) })
-      end
-
-      def self.deep_keys(hash : JSON::Any, prefix : String?, acc : Hash(String, Bool))
-        raw = hash.raw
-        return unless raw.is_a?(Hash(String, JSON::Any))
-
-        raw.each do |key, val|
-          full_key = prefix ? "#{prefix}.#{key}" : key
-          if val.raw.is_a?(Hash(String, JSON::Any))
-            deep_keys(val, full_key, acc)
-          else
-            acc[full_key] = true
-          end
-        end
       end
     end
   end
